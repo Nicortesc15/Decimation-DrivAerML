@@ -1,0 +1,8 @@
+# CosineAnnealingLR Scheduler Configuration
+# Simple and robust scheduler with smooth cosine decay
+
+name: cosine
+
+params:
+  T_max: 100  # Number of iterations for cosine cycle (will be overridden by training.epochs if needed)
+  eta_min: 1e-6  # Minimum learning rate at the end

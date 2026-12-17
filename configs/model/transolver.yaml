@@ -1,0 +1,54 @@
+# Transolver++ Model Configuration
+
+# Model architecture
+space_dim: 3
+n_layers: 8
+n_hidden: 256
+dropout: 0.1
+n_head: 8
+act: gelu
+mlp_ratio: 4
+slice_num: 32
+tile_size: 100_000
+use_distributed: true  
+
+# Model dimensions (will be auto-detected from dataset if set to null)
+fun_dim: 3  # Input feature dimension
+out_dim: 4  # Output dimension: 1 (pressure) + 3 (shear x,y,z)
+
+# Extra per-sample conditioning channels concatenated to (x, pos) before the
+# first projection, e.g. a standardized bbox scale (see data.scale /
+# per_sample_pos_norm). 0 = no conditioning (default, backward compatible).
+cond_dim: 0
+
+# Split output head: separate projections for pressure vs. shear instead of one
+# shared Linear(n_hidden, out_dim), so the two fields stop competing for the same
+# output weights. head_cp_dim is how many of the leading out_dim channels are
+# pressure (rest go to the shear head). head_hidden_dim=0 -> plain Linear heads
+# (checkpoint-compatible warm-start from a legacy unified mlp2 head); >0 -> each
+# head becomes a small MLP with that hidden width (random init only).
+split_heads: false
+head_cp_dim: 1
+head_hidden_dim: 0
+
+# Duplicate the last `branch_blocks` transformer blocks (attention + FFN + final
+# projection) into two fully independent stacks, one per field group (pressure vs
+# shear), instead of just splitting the final linear head. Both branches warm-start
+# as identical copies of the corresponding pretrained block(s) and diverge during
+# finetuning. 0 disables branching (default, backward compatible). Mutually
+# exclusive with split_heads (branching already gives each field its own head).
+branch_blocks: 0
+
+# Drag-coefficient prediction branch
+predict_drag: false   # if true, pools the node latent and regresses a per-sample Cd
+drag_hidden: 128      # hidden width of the drag MLP head
+
+
+# GNN configuration if used
+gnn:
+  use_gnn: false
+  num_layers: 2
+  conv: 'gatv2'     # can be graphconv or 'gat'
+  heads: 4              # heads when using gats 
+  dropout: 0.1
+  

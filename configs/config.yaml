@@ -1,0 +1,115 @@
+# Main configuration file for Transolver++ training
+
+defaults:
+  - model: transolver
+  - data: DrivAerMLGNN
+  - loader: default
+  - optimizer: adamw
+  - scheduler: cosine
+  - loss: mse
+  - stats: global_stats
+  - _self_
+
+# Training configuration
+training:
+  epochs: 300
+  seed: 42
+  sequence_parallel: true  # split each sample's nodes across GPUs; requires model.use_distributed=true
+  gradient_clip_val: 1.0   # clip grad norm each step; null disables. Guards against Gumbel-slice noise spikes.
+  early_stopping:
+    enabled: False
+    patience: 20
+    min_delta: 0.0
+
+# evaluation config
+evaluation:
+  field_keys_eval:
+    - pressure
+    - shear_x
+    - shear_y
+    - shear_z
+  single_sample: false
+  sample_idx: 2     # starts from 1
+  visualize: false
+  save_metrics: false
+  output_dir: outputs/evaluation
+  split: test
+
+  # Visualization settings 
+  point_size: 5.0
+  cmap:  "coolwarm"
+  background: "white"
+  percentile_clip: [2, 98]
+
+  # Slice visualization
+  print_slices: false
+  layer_idx_slice: 8    # starts from  1
+  head_idx_slice: 1     # starts from 1
+  save_path: 'plots'
+
+# Run mode: "train", "test", or "finetune"
+mode: train
+
+# Use per-sample, isotropic bounding-box position normalization (pos centered/
+# scaled by that sample's own bbox) instead of the default global per-axis
+# pos standardization. Pair with model.cond_dim>0 and a stats profile that
+# excludes "pos" from stand_vars (e.g. stats=global_stats_bboxnorm) — see
+# configs/model/transolver_bboxnorm.yaml.
+per_sample_pos_norm: false
+
+# Fine-tuning settings (used by mode=finetune)
+# Initializes a fresh module from a pretrained checkpoint, then trains on the
+# `split` subset. Works for drag-only (optimizer.freeze_field_model=true),
+# backbone-frozen field fine-tuning (optimizer.freeze_backbone=true), or fully
+# unfrozen field fine-tuning. The split can name any partition in the manifest.
+finetune:
+  pretrained_path: null     # checkpoint to initialize the trunk (+head if present) from
+  split: train             # manifest partition used to fine-tune
+  subsample_folds: 1        # >1 repartitions each training mesh into point subsets for attention-only models
+
+# Inference settings (used by inference.py)
+inference:
+  source: dataset              # "dataset" (sample from PyG dataset) or "mesh" (external STL/VTP)
+  sample_idx: 2                # run index when source=dataset
+  mesh_path: null              # path to STL/VTP when source=mesh
+  reduction: ${data.params.reduction}   # decimation factor — defaults to training value
+  output_dir: outputs/inference
+  save_npz: true
+  visualize: false
+
+# Device configuration
+device: auto  # 'auto', 'cuda' or 'cpu', will auto-detect if cuda not available
+gpu_index: 0  # used when num_gpus=1
+num_gpus: 1   # number of GPUs; -1 = all available GPUs
+
+# Checkpointing
+checkpoint:
+  dir: checkpoints      # Directory to save checkpoints
+  model_name: drivaerml                # Name of the checkpoint group
+  run_folder: null          # Run directory to load, such as run_2024-06-01_300epochs
+  filename: best.ckpt  # Path to checkpoint to load for evaluation or resuming training
+  save_best: true           # Save model with best validation loss
+  save_last: true           # Save last model (overwrites each epoch)
+  resume_path: null         # Path to a last.ckpt to resume training from (restores optimizer/scheduler/epoch)
+
+# Logging
+logging:
+  tensorboard: true
+  log_dir: runs
+  print_freq: 10  # Print every N batches
+
+# PyTorch Profiler (memory + op tracing)
+# Enable with: python main.py profiler.enabled=true training.epochs=1
+profiler:
+  enabled: false
+  output_dir: outputs/profiler   # Chrome trace + TensorBoard files written here
+  wait: 1                        # steps to skip at the start
+  warmup: 1                      # steps to warm up (not recorded)
+  active: 5                      # steps to actually profile
+
+
+
+  
+
+  
+  

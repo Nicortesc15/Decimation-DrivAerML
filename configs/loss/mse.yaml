@@ -1,0 +1,29 @@
+#loss settings
+type: mse  # 'mse', 'l1', 'huber'
+reduction: none  # actually is mean, but is done inside the loss function to allow vectorization
+
+#Compound loss
+components:
+  pressure:
+    indices: [0,1]
+    weight: 1
+  shear_x:
+    indices: [1,2]
+    weight: 1
+  shear_y:
+    indices: [2,3]
+    weight: 1
+  shear_z:
+    indices: [3,4]
+    weight: 1
+
+normalize_w: false
+
+# Weight of the surface-field loss term.  Field supervision should dominate
+# whenever it is available, so keep this at 1.0 and scale drag_weight down.
+field_weight: 1.0
+
+# Weight of the auxiliary drag-coefficient MSE loss (0 disables it).
+# Only used when model.predict_drag=true. With cd standardized the MSE is ~O(1),
+# so a small value (e.g. 0.1) keeps the field loss dominant when both are present.
+drag_weight: 0.0

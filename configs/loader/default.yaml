@@ -1,0 +1,13 @@
+# DataLoader settings
+train_ratio: 0.8
+val_ratio: 0.1
+seed: 42
+batch_size: 1  # Fixed at 1 for variable-size meshes
+num_workers: 2
+manifest_path: "data/split_manifest.json"
+train_num_folds: 1   # >1 wraps the MAIN train dataset in PointSubsampledDataset:
+                      # splits each car's points into N disjoint uniformly-random
+                      # subsets, re-partitioned every epoch, multiplying train
+                      # dataset length by N (full point coverage per epoch). val/test
+                      # are never folded. Pair with data.eval_reduction when train
+                      # uses a different (e.g. full-mesh) decimation than eval.

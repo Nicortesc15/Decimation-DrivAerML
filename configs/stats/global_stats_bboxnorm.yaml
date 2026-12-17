@@ -1,0 +1,23 @@
+
+# Stats profile for the per-sample bbox position normalization experiment
+# (pair with per_sample_pos_norm=true and model=transolver_bboxnorm).
+# - "pos" is dropped: position is normalized per-sample instead (see
+#   PerSampleBBoxStandardize), so it needs no dataset-wide stats.
+# - "scale" (bbox_scale) is added: globally standardized for use as the
+#   model's size-conditioning input.
+# - y (pressure + shear_x/y/z) uses fully independent per-component
+#   standardization (own mean, own std) -- no shared/pooled std across
+#   shear components, so each channel's nominal loss weight reflects its
+#   true unit-variance contribution.
+reduction: ${data.params.reduction}
+cache_dir: ${data.params.cache_dir}
+stand_vars:
+  y:     ${data.params.field_keys}
+  cd:    [cd]
+  scale: [bbox_scale]
+data_dir: ${data.params.data_dir}
+manifest_path: ${loader.manifest_path}
+enable_cache: true
+# Own subfolder so this profile's cached stats (different stand_vars) don't
+# collide with configs/stats/global_stats.yaml's cache file.
+stats_subdir: bboxnorm_stats

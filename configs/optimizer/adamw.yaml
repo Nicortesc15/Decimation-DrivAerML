@@ -1,0 +1,41 @@
+# AdamW Optimizer Configuration
+
+name: adamw
+
+lr: 1e-3
+weight_decay: 1e-5
+betas: [0.9, 0.999]
+eps: 1e-8
+
+# Fine-tuning controls: params are split into backbone (preprocess + placeholder +
+# every block except the last block's decoding sub-network), last_mlp (the last
+# block's ln_2+mlp+ln_3+mlp2 — the field-decoding sub-network), and drag_head.
+# - freeze_field_model=true : freeze backbone AND last_mlp, train drag_head only
+#                             (drag-only phase; requires model.predict_drag=true).
+# - freeze_backbone=true    : freeze backbone only, train last_mlp (+ drag_head if
+#                             present). No drag head required. Useful for small-data
+#                             domain transfer where only the field-decoding layers
+#                             need to adapt (mutually exclusive with freeze_field_model).
+# - field_lr    : LR for backbone+last_mlp combined (use a tiny value in the "both" phase).
+# - head_lr     : LR for the drag_head (normal value in the "both" phase).
+# - last_mlp_lr : LR for last_mlp when freeze_backbone=true.
+#   null -> fall back to `lr`. With no drag_head, a single group uses field_lr.
+# - unfreeze_last_attn : only relevant when freeze_backbone=true AND
+#                        n_unfrozen_blocks is unset. true == n_unfrozen_blocks=1
+#                        (kept for backward compatibility with older scripts).
+# - n_unfrozen_blocks   : only relevant when freeze_backbone=true. Number of
+#                        TRAILING transformer blocks trained IN FULL
+#                        (ln_1+Attn+ln_2+mlp, plus ln_3+mlp2 on the true last
+#                        block) -- everything earlier (preprocess, placeholder,
+#                        remaining blocks) stays frozen. null -> falls back to
+#                        unfreeze_last_attn (1 if true, else 0 == legacy
+#                        last-block-FFN-only). Lets you dial how much of the
+#                        backbone's attention/slicing adapts vs. how much stays
+#                        frozen pretrained features.
+freeze_field_model: false
+freeze_backbone: false
+unfreeze_last_attn: false
+n_unfrozen_blocks: null
+field_lr: null
+head_lr: null
+last_mlp_lr: null

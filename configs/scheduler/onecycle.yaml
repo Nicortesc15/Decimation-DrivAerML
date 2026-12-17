@@ -1,0 +1,10 @@
+# OneCycleLR Scheduler Configuration
+
+name: onecycle
+
+params:
+  max_lr: 1e-3  # Peak learning rate (will start from max_lr/div_factor)
+  pct_start: 0.3  # 30% of training for warmup
+  anneal_strategy: cos  # Cosine annealing (smoother than linear)
+  div_factor: 25.0  # Initial LR = max_lr/25 = 4e-5
+  final_div_factor: 1e4  # Final LR = max_lr/1e4 = 1e-7

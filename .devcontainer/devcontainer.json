@@ -1,0 +1,11 @@
+{
+  "name": "Transolver++ DrivAerML",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "transolverplus",
+  "workspaceFolder": "/workspace",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}

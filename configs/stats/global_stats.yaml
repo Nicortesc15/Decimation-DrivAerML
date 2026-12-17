@@ -1,0 +1,10 @@
+
+reduction: ${data.params.reduction}
+cache_dir: ${data.params.cache_dir}
+stand_vars:
+  pos: ${data.params.pos_key}
+  y:   ${data.params.field_keys}
+  cd:  [cd]
+data_dir: ${data.params.data_dir}
+manifest_path: ${loader.manifest_path}
+enable_cache: true

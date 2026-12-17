@@ -1,0 +1,35 @@
+# DrivAer ML Dataset Configuration
+name: "DrivAerMLGNN"
+
+# Optional: val/test use this `reduction` instead of params.reduction below
+# (null -> same reduction for train/val/test, today's behavior). Set this when
+# training uses a different decimation density than eval (e.g. train on the
+# full mesh, reduction=0.0, but evaluate at reduction=0.85 to match a known
+# memory-safe eval footprint). Builds a second dataset object internally;
+# both share the same run set/ordering so val/test see the SAME cars either way.
+eval_reduction: null
+
+params:
+  # Data paths
+  data_dir: "data/drivaerml"
+  cache_dir: ".cache"
+  # Features to use
+  features_keys:
+    - geometry_center_normals
+
+  # Position key for spatial encoding
+  pos_key: 
+    - geometry_centers
+
+  # Target fields to predict
+  field_keys:
+    - pressure
+    - shear_stress
+  
+  # Whether to load the per-sample drag coefficient (read from the "cd" key)
+  load_cd: true
+
+  edges: "geometry_center_edges"
+
+  # Mesh decimation (0.85 = keep 15% of cells, 0.0 = no decimation)
+  reduction: 0.85
