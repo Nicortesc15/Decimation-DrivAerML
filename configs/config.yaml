@@ -41,12 +41,6 @@ evaluation:
   background: "white"
   percentile_clip: [2, 98]
 
-  # Slice visualization
-  print_slices: false
-  layer_idx_slice: 8    # starts from  1
-  head_idx_slice: 1     # starts from 1
-  save_path: 'plots'
-
 # Run mode: "train", "test", or "finetune"
 mode: train
 
